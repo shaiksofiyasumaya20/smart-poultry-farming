@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #F8F9F8;
+    color: #243028;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  }
+}
+
+@layer components {
+  /* Subtle, calm glassmorphism cards */
+  .glass-card {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(225, 237, 230, 0.8);
+    box-shadow: 0 4px 20px -2px rgba(20, 41, 30, 0.04);
+  }
+
+  .glass-card-elevated {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(210, 225, 216, 0.9);
+    box-shadow: 0 10px 30px -4px rgba(20, 41, 30, 0.08);
+  }
+
+  .subtle-badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium tracking-wide;
+  }
+}
+
+/* Custom smooth scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F1F4F1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C2D5C6;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9BB8A2;
+}
+
+/* Pulse animation for active simulation elements */
+@keyframes alertPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(196, 69, 69, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(196, 69, 69, 0);
+  }
+}
+
+.critical-strobe {
+  animation: alertPulse 1.2s infinite;
+}
