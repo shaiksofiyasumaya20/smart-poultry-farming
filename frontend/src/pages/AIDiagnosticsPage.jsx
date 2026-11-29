@@ -1,29 +1,16 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { 
   ShieldCheck, 
   Upload, 
   Image as ImageIcon, 
   AlertCircle, 
   CheckCircle2, 
-  HelpCircle, 
-  Filter, 
-  Search, 
-  Layers, 
-  ChevronRight, 
   Sparkles,
-  Info,
-  Maximize2,
   RefreshCw,
   FileCheck
 } from 'lucide-react';
 
 export default function AIDiagnosticsPage({ aiMetrics }) {
-  const [testGallery, setTestGallery] = useState([]);
-  const [totalTestSamples, setTotalTestSamples] = useState(0);
-  const [galleryOffset, setGalleryOffset] = useState(0);
-  const [galleryFilter, setGalleryFilter] = useState('ALL');
-  const [correctFilter, setCorrectFilter] = useState('ALL');
-  
   // Custom Classifier state
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
@@ -31,26 +18,7 @@ export default function AIDiagnosticsPage({ aiMetrics }) {
   const [classificationResult, setClassificationResult] = useState(null);
   const [classifyError, setClassifyError] = useState(null);
   
-  // Modal inspection state
-  const [inspectSample, setInspectSample] = useState(null);
-  
   const fileInputRef = useRef(null);
-
-  // Fetch test gallery
-  useEffect(() => {
-    let url = `/api/ai/test-gallery?offset=${galleryOffset}&limit=18`;
-    if (galleryFilter !== 'ALL') url += `&label=${galleryFilter}`;
-    if (correctFilter === 'CORRECT') url += `&correct=true`;
-    if (correctFilter === 'INCORRECT') url += `&correct=false`;
-
-    fetch(url)
-      .then(res => res.json())
-      .then(data => {
-        setTestGallery(data.samples || []);
-        setTotalTestSamples(data.total || 0);
-      })
-      .catch(err => console.error('Error fetching gallery:', err));
-  }, [galleryOffset, galleryFilter, correctFilter]);
 
   // Handle file selection
   const handleFileChange = (e) => {
@@ -86,22 +54,6 @@ export default function AIDiagnosticsPage({ aiMetrics }) {
       setClassifyError(err.message);
     } finally {
       setIsClassifying(false);
-    }
-  };
-
-  // Pick sample from gallery to test
-  const testSampleFromGallery = async (sample) => {
-    setInspectSample(sample);
-    try {
-      const imgRes = await fetch(`/api/ai/image/${sample.filename}`);
-      const blob = await imgRes.blob();
-      const file = new File([blob], sample.filename, { type: 'image/jpeg' });
-      setSelectedFile(file);
-      setPreviewUrl(URL.createObjectURL(file));
-      runClassification(file);
-      window.scrollTo({ top: 380, behavior: 'smooth' });
-    } catch (err) {
-      console.error('Error loading gallery image:', err);
     }
   };
 
@@ -287,7 +239,7 @@ export default function AIDiagnosticsPage({ aiMetrics }) {
               <span>Live Image Classification Sandbox</span>
             </h3>
             <p className="text-xs text-stone-500">
-              Upload any poultry image (or pick from the test gallery below) to run live PyTorch PoultryNet inference
+              Upload any poultry image to run live PyTorch PoultryNet inference
             </p>
           </div>
 
@@ -328,7 +280,7 @@ export default function AIDiagnosticsPage({ aiMetrics }) {
               <div className="text-center space-y-2 text-stone-400">
                 <ImageIcon className="w-12 h-12 mx-auto text-forest-300" />
                 <p className="text-xs font-medium text-stone-600">No image loaded</p>
-                <p className="text-[11px] text-stone-400">Click upload or select a test image below</p>
+                <p className="text-[11px] text-stone-400">Click Upload Custom Image to select a file</p>
               </div>
             )}
           </div>
@@ -420,121 +372,9 @@ export default function AIDiagnosticsPage({ aiMetrics }) {
             ) : (
               <div className="p-6 rounded-2xl bg-stone-50 border border-stone-200 text-center text-xs text-stone-500 space-y-1">
                 <p className="font-semibold text-stone-700">Awaiting Image for Evaluation</p>
-                <p>Upload a custom file above, or click any image from the test set gallery below to classify it.</p>
+                <p>Upload a custom file above to classify it.</p>
               </div>
             )}
-          </div>
-        </div>
-      </div>
-
-      {/* Holdout Test Gallery Browser (819 Images) */}
-      <div className="glass-card rounded-2xl p-6 border border-forest-100 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h3 className="text-base font-bold text-forest-950">
-              Holdout Test Set Image Gallery (819 Images)
-            </h3>
-            <p className="text-xs text-stone-500">
-              Click any image to inspect ground-truth vs model prediction or run inference
-            </p>
-          </div>
-
-          {/* Gallery Filters */}
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center space-x-1.5 text-xs">
-              <span className="text-stone-500">Label:</span>
-              <select
-                value={galleryFilter}
-                onChange={(e) => {
-                  setGalleryFilter(e.target.value);
-                  setGalleryOffset(0);
-                }}
-                className="bg-white border border-forest-200 rounded-lg px-2.5 py-1 text-xs text-forest-900 font-medium"
-              >
-                <option value="ALL">All Classes (819)</option>
-                <option value="Diseased">Diseased Only (410)</option>
-                <option value="Healthy">Healthy Only (409)</option>
-              </select>
-            </div>
-
-            <div className="flex items-center space-x-1.5 text-xs">
-              <span className="text-stone-500">Prediction:</span>
-              <select
-                value={correctFilter}
-                onChange={(e) => {
-                  setCorrectFilter(e.target.value);
-                  setGalleryOffset(0);
-                }}
-                className="bg-white border border-forest-200 rounded-lg px-2.5 py-1 text-xs text-forest-900 font-medium"
-              >
-                <option value="ALL">All Predictions</option>
-                <option value="CORRECT">Correctly Classified (762)</option>
-                <option value="INCORRECT">Misclassified (57)</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        {/* Gallery Image Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 pt-2">
-          {testGallery.map((sample) => {
-            const isCorrect = sample.is_correct;
-            return (
-              <div
-                key={sample.id}
-                onClick={() => testSampleFromGallery(sample)}
-                className="group p-2.5 rounded-xl border border-forest-100 hover:border-forest-400 bg-white hover:bg-forest-50/50 cursor-pointer transition-all space-y-2 shadow-soft hover:shadow-md"
-              >
-                <div className="relative aspect-square rounded-lg overflow-hidden bg-stone-100">
-                  <img
-                    src={`/api/ai/image/${sample.filename}`}
-                    alt={sample.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                    loading="lazy"
-                  />
-                  <span className={`absolute top-1 right-1 px-1.5 py-0.5 rounded text-[9px] font-bold text-white ${
-                    sample.true_label === 'Diseased' ? 'bg-amber-700' : 'bg-emerald-700'
-                  }`}>
-                    {sample.true_label[0]}
-                  </span>
-                </div>
-                <div className="text-[11px] leading-tight space-y-0.5">
-                  <span className="font-mono text-stone-700 font-semibold block truncate">
-                    {sample.name}
-                  </span>
-                  <div className="flex justify-between items-center text-[10px]">
-                    <span className="text-stone-500">Pred: {sample.pred_label}</span>
-                    <span className={`font-bold ${isCorrect ? 'text-emerald-700' : 'text-rose-600'}`}>
-                      {isCorrect ? '✓' : '✗'}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Gallery Pagination */}
-        <div className="flex items-center justify-between text-xs text-stone-500 pt-2 border-t border-forest-50">
-          <span>
-            Showing {galleryOffset + 1} to {Math.min(galleryOffset + 18, totalTestSamples)} of {totalTestSamples} images
-          </span>
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => setGalleryOffset(p => Math.max(0, p - 18))}
-              disabled={galleryOffset === 0}
-              className="px-3 py-1 rounded bg-stone-100 hover:bg-stone-200 disabled:opacity-40 text-stone-700 transition-colors"
-            >
-              Previous
-            </button>
-            <span className="font-mono">Page {Math.floor(galleryOffset / 18) + 1} of {Math.ceil(totalTestSamples / 18) || 1}</span>
-            <button
-              onClick={() => setGalleryOffset(p => Math.min(totalTestSamples - 1, p + 18))}
-              disabled={galleryOffset + 18 >= totalTestSamples}
-              className="px-3 py-1 rounded bg-stone-100 hover:bg-stone-200 disabled:opacity-40 text-stone-700 transition-colors"
-            >
-              Next
-            </button>
           </div>
         </div>
       </div>
