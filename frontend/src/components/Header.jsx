@@ -8,7 +8,7 @@ import {
   Layers
 } from 'lucide-react';
 
-export default function Header({ activeTab, setActiveTab, backendHealthy }) {
+export default function Header({ activeTab, setActiveTab }) {
   const navItems = [
     { id: 'overview', label: 'System Overview', icon: Activity },
     { id: 'telemetry', label: 'Environmental Telemetry', icon: Cpu },
@@ -28,14 +28,6 @@ export default function Header({ activeTab, setActiveTab, backendHealthy }) {
           <span className="hidden md:inline text-sage-300">
             &bull; Farm Environmental & Flock Health Intelligence
           </span>
-        </div>
-        <div className="flex items-center space-x-3">
-          <div className="flex items-center space-x-1.5">
-            <span className={`w-2 h-2 rounded-full ${backendHealthy ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
-            <span className="text-[11px] text-sage-200">
-              {backendHealthy ? 'FastAPI Backend Connected' : 'Connecting to Backend...'}
-            </span>
-          </div>
         </div>
       </div>
 
